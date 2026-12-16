@@ -1,0 +1,82 @@
+# [NOMBRE DEL PROYECTO]
+
+Este archivo es la fuente de instrucciones para agentes de IA. Si algo no coincide con el código, manda el código: corrige este archivo o repórtalo.
+
+## Cómo trabajar
+
+- **Plan antes de código.** Ante una tarea nueva, propón primero el enfoque y los pasos y espera confirmación. No escribas código en la misma respuesta del plan.
+- **Un paso a la vez**, con un criterio de terminado verificable (un test que pasa, un endpoint que responde, una vista que renderiza).
+- **Explica brevemente cada decisión técnica** (1-2 frases): por qué esta librería, este patrón o este modelo de datos.
+- Lee el código y la configuración actuales antes de asumir contratos, valores o decisiones.
+- Mantén cada cambio dentro del área responsable. Nada de refactors no relacionados.
+- **No agregues dependencias sin preguntar.** Prefiere la librería estándar o lo que ya está instalado.
+- No inventes datos, reglas de negocio, contratos de API ni credenciales. Lo desconocido se marca como `TODO:` o pendiente.
+- Si un comando falla por una precondición del entorno, informa la causa; no la ocultes ni la "arregles" en silencio.
+- Respuestas concisas: sin introducciones ni resúmenes de relleno.
+
+Fuentes de verdad, en orden: código y configuración actuales; enunciado del reto; este archivo; README; suposiciones (nunca presentadas como hechos).
+
+## Stack y estructura
+
+| Capa | Tecnología |
+|---|---|
+| Backend | [por definir] |
+| Frontend | [por definir] |
+| Datos | [por definir] |
+| Pruebas | [por definir] |
+| Despliegue | [por definir] |
+
+```
+[pegar árbol de carpetas cuando exista]
+```
+
+## Comandos
+
+| Acción | Comando |
+|---|---|
+| Instalar | `[...]` |
+| Desarrollo | `[...]` |
+| Pruebas | `[...]` |
+| Lint | `[...]` |
+| Build | `[...]` |
+
+Después de cada cambio ejecuta lo que aplique (pruebas del área tocada, lint, build). Si no puedes validar algo, di qué faltó.
+
+## Estilo de código
+
+- Funciones pequeñas con nombres descriptivos. Comentarios solo donde el *porqué* no sea obvio.
+- Backend por capas: `routes -> controller -> service`, con validación de entrada en la frontera y errores con un tipo propio (`AppError(status, mensaje)`).
+- Frontend organizado por feature (`features/<nombre>/{pages,components,services,types}`). Una sola función cliente para llamar a la API; nada de `fetch` disperso.
+- Estados de carga, error y vacío siempre contemplados en la UI.
+- Idioma: [español / inglés] para dominio, mensajes de error y documentación. Términos técnicos estándar en inglés.
+
+## Seguridad (mínimos no negociables)
+
+- Puedes leer y editar `.env` cuando la tarea lo requiera, pero nunca expongas sus valores (contraseñas, tokens, claves): no los copies a código, logs, documentación, commits ni respuestas. Para referirte a uno, usa el nombre de la variable. `.env` va en `.gitignore`; `.env.example` lleva solo valores ficticios.
+- Valida y sanitiza toda entrada externa. Consultas parametrizadas u ORM; nunca SQL concatenado.
+- Todo `JSON.parse` / parseo de datos externos va en `try/catch` y se valida el resultado; una entrada inválida no tumba el proceso.
+- Sin secretos hardcodeados, sin CORS `*` en endpoints autenticados, sin stack traces hacia el cliente.
+
+## Pruebas
+
+- Añade o actualiza pruebas cuando cambie el comportamiento, priorizando la lógica de negocio crítica.
+- Con poco tiempo: pocas pruebas, pero de lo que se va a mostrar en la demo.
+
+## Git
+
+- Conventional Commits en [español]: `feat: agrega listado de pedidos`, `fix: corrige cálculo de total`, `docs: actualiza README`.
+- **Commit después de cada paso que funcione**: es la red de seguridad para revertir.
+- Ramas descriptivas (`feat/...`, `fix/...`) si hay tiempo; en el reto se acepta trabajar en `main` con commits pequeños.
+
+## Documentación y entrega
+
+Mantén `README.md` actualizado durante el trabajo, no al final:
+
+1. Qué resuelve y cómo correrlo (comandos copiables).
+2. Arquitectura en una frase o un diagrama.
+3. Decisiones técnicas y *trade-offs* (qué se priorizó y por qué).
+4. Qué falta y qué se haría con más tiempo.
+
+## Notas específicas de Claude Code
+
+- Al terminar una tarea, resume en 2-3 líneas qué cambió y qué comando lo valida.
