@@ -29,7 +29,8 @@ Fuentes de verdad, en orden: código y configuración actuales; enunciado del re
 
 - Next 16 tiene cambios respecto a versiones anteriores: consulta `node_modules/next/dist/docs/` (ver `AGENTS.md`). `cacheComponents` está activo.
 - Horas siempre en Colombia con offset fijo `-05:00` (`toColombiaIso`, `dayKey`, `hourOfDay`); el servidor corre en UTC.
-- No se manda la serie completa al navegador: se agrega en el servidor.
+- No se manda la serie completa al navegador: se agrega en el servidor (por minuto hasta 36 h, por hora en rangos más largos).
+- UI: solo modo claro, sin emojis, em-dashes ni bullets como separadores. Paleta de gráficas en `features/dashboard/components/chartTheme.ts` (rojo reservado para caídas).
 - En Route Handlers, leer `request.url` va **fuera** del `try/catch` (lanza una señal interna de prerender).
 - Clave de Gemini: `GOOGLE_GENERATIVE_AI_API_KEY` en `.env.local` y en Vercel. Nunca en el repo.
 - En App Router las páginas viven en `app/`; `features/<nombre>/` contiene solo `components`, `services` y `types`.
@@ -37,12 +38,19 @@ Fuentes de verdad, en orden: código y configuración actuales; enunciado del re
 ```
 app/
   layout.tsx, page.tsx
-  api/metrics/route.ts      # GET ?from&to (ISO) -> resumen + huecos
-features/                   # dashboard/, chat/ (por crear)
+  api/metrics/route.ts      # GET ?from&to&threshold -> resumen, serie agregada, perfiles, caídas y huecos
+features/
+  dashboard/components/     # Dashboard (contenedor), KPIs, gráficas Recharts, filtro, tabla
+  dashboard/services/       # fetchMetrics + useMetrics
+  dashboard/types/
+  chat/                     # por crear
 lib/
   data.ts                   # carga del CSV y cálculos (fuente única para dashboard y chatbot)
   data.test.ts
   errors.ts                 # AppError + toErrorResponse
+  time.ts                   # hora Colombia (puro: servidor y cliente)
+  format.ts                 # números es-CO
+  api-client.ts             # apiGet: única función fetch del frontend
 data/availability.csv
 ```
 
