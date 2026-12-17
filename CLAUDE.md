@@ -1,4 +1,4 @@
-# [NOMBRE DEL PROYECTO]
+# Disponibilidad de tiendas — prueba técnica Rappi
 
 Este archivo es la fuente de instrucciones para agentes de IA. Si algo no coincide con el código, manda el código: corrige este archivo o repórtalo.
 
@@ -20,25 +20,41 @@ Fuentes de verdad, en orden: código y configuración actuales; enunciado del re
 
 | Capa | Tecnología |
 |---|---|
-| Backend | [por definir] |
-| Frontend | [por definir] |
-| Datos | [por definir] |
-| Pruebas | [por definir] |
-| Despliegue | [por definir] |
+| Backend | Next.js 16 (App Router) Route Handlers + TypeScript, validación con `zod` |
+| Frontend | React 19 + Tailwind 4, gráficas con Recharts |
+| Chatbot | Vercel AI SDK (`ai`, `@ai-sdk/react`) con Google Gemini (`@ai-sdk/google`) y tools que calculan sobre `lib/data.ts` |
+| Datos | `data/availability.csv` (67.141 puntos cada 10 s, conteo agregado de tiendas visibles), cargado en memoria en `lib/data.ts` |
+| Pruebas | Vitest |
+| Despliegue | Vercel conectado al repo de GitHub |
+
+- Next 16 tiene cambios respecto a versiones anteriores: consulta `node_modules/next/dist/docs/` (ver `AGENTS.md`). `cacheComponents` está activo.
+- Horas siempre en Colombia con offset fijo `-05:00` (`toColombiaIso`, `dayKey`, `hourOfDay`); el servidor corre en UTC.
+- No se manda la serie completa al navegador: se agrega en el servidor.
+- En Route Handlers, leer `request.url` va **fuera** del `try/catch` (lanza una señal interna de prerender).
+- Clave de Gemini: `GOOGLE_GENERATIVE_AI_API_KEY` en `.env.local` y en Vercel. Nunca en el repo.
+- En App Router las páginas viven en `app/`; `features/<nombre>/` contiene solo `components`, `services` y `types`.
 
 ```
-[pegar árbol de carpetas cuando exista]
+app/
+  layout.tsx, page.tsx
+  api/metrics/route.ts      # GET ?from&to (ISO) -> resumen + huecos
+features/                   # dashboard/, chat/ (por crear)
+lib/
+  data.ts                   # carga del CSV y cálculos (fuente única para dashboard y chatbot)
+  data.test.ts
+  errors.ts                 # AppError + toErrorResponse
+data/availability.csv
 ```
 
 ## Comandos
 
 | Acción | Comando |
 |---|---|
-| Instalar | `[...]` |
-| Desarrollo | `[...]` |
-| Pruebas | `[...]` |
-| Lint | `[...]` |
-| Build | `[...]` |
+| Instalar | `npm install` |
+| Desarrollo | `npm run dev` |
+| Pruebas | `npm test` |
+| Lint | `npm run lint` |
+| Build | `npm run build` |
 
 Después de cada cambio ejecuta lo que aplique (pruebas del área tocada, lint, build). Si no puedes validar algo, di qué faltó.
 
@@ -48,7 +64,7 @@ Después de cada cambio ejecuta lo que aplique (pruebas del área tocada, lint, 
 - Backend por capas: `routes -> controller -> service`, con validación de entrada en la frontera y errores con un tipo propio (`AppError(status, mensaje)`).
 - Frontend organizado por feature (`features/<nombre>/{pages,components,services,types}`). Una sola función cliente para llamar a la API; nada de `fetch` disperso.
 - Estados de carga, error y vacío siempre contemplados en la UI.
-- Idioma: [español / inglés] para dominio, mensajes de error y documentación. Términos técnicos estándar en inglés.
+- Idioma: español para dominio, mensajes de error y documentación. Términos técnicos estándar en inglés.
 
 ## Seguridad (mínimos no negociables)
 
@@ -64,7 +80,7 @@ Después de cada cambio ejecuta lo que aplique (pruebas del área tocada, lint, 
 
 ## Git
 
-- Conventional Commits en [español]: `feat: agrega listado de pedidos`, `fix: corrige cálculo de total`, `docs: actualiza README`.
+- Conventional Commits en español: `feat: agrega listado de pedidos`, `fix: corrige cálculo de total`, `docs: actualiza README`.
 - **Commit después de cada paso que funcione**: es la red de seguridad para revertir.
 - Ramas descriptivas (`feat/...`, `fix/...`) si hay tiempo; en el reto se acepta trabajar en `main` con commits pequeños.
 
