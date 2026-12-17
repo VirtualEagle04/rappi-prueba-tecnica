@@ -23,6 +23,22 @@ function Empty({ text }: { text: string }) {
   return <p className="px-3 py-8 text-center text-cap1 text-neutral-80">{text}</p>;
 }
 
+/** Fila en formato tarjeta para móvil: fecha en la primera línea; detalle y valor destacado debajo. */
+function MobileRow({ title, aside, detail }: { title: string; aside: React.ReactNode; detail: string }) {
+  return (
+    <li className="flex flex-col gap-1.5 border-b border-neutral-20 px-3 py-3 last:border-0">
+      <span className="text-cap1 font-bold tabular-nums text-black">{title}</span>
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
+        <span className="text-cap2 tabular-nums text-neutral-80">{detail}</span>
+        <span className="shrink-0">{aside}</span>
+      </div>
+    </li>
+  );
+}
+
+const mobileList = "sm:hidden";
+const desktopTable = "hidden w-full sm:table";
+
 export function IncidentsTable({ drops, gaps, daily, threshold }: Props) {
   const hf = useHourFormat();
   const [tab, setTab] = useState<Tab>("drops");
@@ -60,87 +76,128 @@ export function IncidentsTable({ drops, gaps, daily, threshold }: Props) {
           (drops.length === 0 ? (
             <Empty text="No hay caídas con este umbral en el rango seleccionado." />
           ) : (
-            <table className="w-full min-w-[560px]">
-              <thead className="sticky top-0 bg-white">
-                <tr className="border-b border-neutral-20">
-                  <th className={th}>Inicio</th>
-                  <th className={th}>Fin</th>
-                  <th className={`${th} text-right`}>Antes</th>
-                  <th className={`${th} text-right`}>Después</th>
-                  <th className={`${th} text-right`}>Caída</th>
-                </tr>
-              </thead>
-              <tbody>
+            <>
+              <ul className={mobileList}>
                 {drops.map((d) => (
-                  <tr key={d.start} className="border-b border-neutral-20 last:border-0">
-                    <td className={td}>{formatDateTime(Date.parse(d.start), hf)}</td>
-                    <td className={td}>{formatTime(Date.parse(d.end), hf)}</td>
-                    <td className={`${td} text-right`}>{formatInt(d.before)}</td>
-                    <td className={`${td} text-right`}>{formatInt(d.after)}</td>
-                    <td className={`${td} text-right`}>
-                      <span className="mr-2 font-bold">-{formatInt(d.drop)}</span>
-                      <Badge tone="red">-{formatPct(d.pct)}</Badge>
-                    </td>
-                  </tr>
+                  <MobileRow
+                    key={d.start}
+                    title={`${formatDateTime(Date.parse(d.start), hf)} a ${formatTime(Date.parse(d.end), hf)}`}
+                    aside={
+                      <span className="flex items-center gap-2 text-cap1 font-bold tabular-nums">
+                        -{formatInt(d.drop)}
+                        <Badge tone="red">-{formatPct(d.pct)}</Badge>
+                      </span>
+                    }
+                    detail={`De ${formatInt(d.before)} a ${formatInt(d.after)} tiendas`}
+                  />
                 ))}
-              </tbody>
-            </table>
+              </ul>
+              <table className={desktopTable}>
+                <thead className="sticky top-0 bg-white">
+                  <tr className="border-b border-neutral-20">
+                    <th className={th}>Inicio</th>
+                    <th className={th}>Fin</th>
+                    <th className={`${th} text-right`}>Antes</th>
+                    <th className={`${th} text-right`}>Después</th>
+                    <th className={`${th} text-right`}>Caída</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {drops.map((d) => (
+                    <tr key={d.start} className="border-b border-neutral-20 last:border-0">
+                      <td className={td}>{formatDateTime(Date.parse(d.start), hf)}</td>
+                      <td className={td}>{formatTime(Date.parse(d.end), hf)}</td>
+                      <td className={`${td} text-right`}>{formatInt(d.before)}</td>
+                      <td className={`${td} text-right`}>{formatInt(d.after)}</td>
+                      <td className={`${td} text-right`}>
+                        <span className="mr-2 font-bold">-{formatInt(d.drop)}</span>
+                        <Badge tone="red">-{formatPct(d.pct)}</Badge>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </>
           ))}
 
         {tab === "gaps" &&
           (gaps.length === 0 ? (
             <Empty text="No hay huecos en el rango seleccionado." />
           ) : (
-            <table className="w-full min-w-[420px]">
-              <thead className="sticky top-0 bg-white">
-                <tr className="border-b border-neutral-20">
-                  <th className={th}>Último dato</th>
-                  <th className={th}>Siguiente dato</th>
-                  <th className={`${th} text-right`}>Duración</th>
-                </tr>
-              </thead>
-              <tbody>
+            <>
+              <ul className={mobileList}>
                 {gaps.map((g) => (
-                  <tr key={g.from} className="border-b border-neutral-20 last:border-0">
-                    <td className={td}>{formatDateTime(Date.parse(g.from), hf)}</td>
-                    <td className={td}>{formatDateTime(Date.parse(g.to), hf)}</td>
-                    <td className={`${td} text-right`}>
-                      <Badge tone="purple">{formatDuration(g.minutes)}</Badge>
-                    </td>
-                  </tr>
+                  <MobileRow
+                    key={g.from}
+                    title={formatDateTime(Date.parse(g.from), hf)}
+                    aside={<Badge tone="purple">{formatDuration(g.minutes)}</Badge>}
+                    detail={`Siguiente dato: ${formatDateTime(Date.parse(g.to), hf)}`}
+                  />
                 ))}
-              </tbody>
-            </table>
+              </ul>
+              <table className={desktopTable}>
+                <thead className="sticky top-0 bg-white">
+                  <tr className="border-b border-neutral-20">
+                    <th className={th}>Último dato</th>
+                    <th className={th}>Siguiente dato</th>
+                    <th className={`${th} text-right`}>Duración</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {gaps.map((g) => (
+                    <tr key={g.from} className="border-b border-neutral-20 last:border-0">
+                      <td className={td}>{formatDateTime(Date.parse(g.from), hf)}</td>
+                      <td className={td}>{formatDateTime(Date.parse(g.to), hf)}</td>
+                      <td className={`${td} text-right`}>
+                        <Badge tone="purple">{formatDuration(g.minutes)}</Badge>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </>
           ))}
 
         {tab === "days" &&
           (daily.length === 0 ? (
             <Empty text="No hay datos en el rango seleccionado." />
           ) : (
-            <table className="w-full min-w-[560px]">
-              <thead className="sticky top-0 bg-white">
-                <tr className="border-b border-neutral-20">
-                  <th className={th}>Día</th>
-                  <th className={`${th} text-right`}>Pico</th>
-                  <th className={th}>Hora del pico</th>
-                  <th className={`${th} text-right`}>Promedio</th>
-                  <th className={`${th} text-right`}>Mínimo</th>
-                  <th className={`${th} text-right`}>Mediciones</th>
-                </tr>
-              </thead>
-              <tbody>
+            <>
+              <ul className={mobileList}>
                 {daily.map((d) => (
-                  <tr key={d.day} className="border-b border-neutral-20 last:border-0">
-                    <td className={td}>{formatDay(d.day)}</td>
-                    <td className={`${td} text-right`}>{formatInt(d.peak)}</td>
-                    <td className={td}>{formatTime(Date.parse(d.peakAt), hf)}</td>
-                    <td className={`${td} text-right`}>{formatInt(d.avg)}</td>
-                    <td className={`${td} text-right`}>{formatInt(d.min)}</td>
-                    <td className={`${td} text-right`}>{formatInt(d.points)}</td>
-                  </tr>
+                  <MobileRow
+                    key={d.day}
+                    title={formatDay(d.day)}
+                    aside={<span className="text-cap1 font-bold tabular-nums">Pico {formatInt(d.peak)}</span>}
+                    detail={`A las ${formatTime(Date.parse(d.peakAt), hf)}. Promedio ${formatInt(d.avg)}, mínimo ${formatInt(d.min)}, ${formatInt(d.points)} mediciones`}
+                  />
                 ))}
-              </tbody>
-            </table>
+              </ul>
+              <table className={desktopTable}>
+                <thead className="sticky top-0 bg-white">
+                  <tr className="border-b border-neutral-20">
+                    <th className={th}>Día</th>
+                    <th className={`${th} text-right`}>Pico</th>
+                    <th className={th}>Hora del pico</th>
+                    <th className={`${th} text-right`}>Promedio</th>
+                    <th className={`${th} text-right`}>Mínimo</th>
+                    <th className={`${th} text-right`}>Mediciones</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {daily.map((d) => (
+                    <tr key={d.day} className="border-b border-neutral-20 last:border-0">
+                      <td className={td}>{formatDay(d.day)}</td>
+                      <td className={`${td} text-right`}>{formatInt(d.peak)}</td>
+                      <td className={td}>{formatTime(Date.parse(d.peakAt), hf)}</td>
+                      <td className={`${td} text-right`}>{formatInt(d.avg)}</td>
+                      <td className={`${td} text-right`}>{formatInt(d.min)}</td>
+                      <td className={`${td} text-right`}>{formatInt(d.points)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </>
           ))}
       </div>
     </Card>
