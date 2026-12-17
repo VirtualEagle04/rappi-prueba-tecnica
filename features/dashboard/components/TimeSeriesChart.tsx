@@ -44,7 +44,10 @@ export function TimeSeriesChart({ series, drops }: Props) {
         </div>
       }
     >
-      <div className="h-72 w-full">
+      {/* En pantallas angostas la gráfica conserva un ancho legible y se desplaza horizontalmente. */}
+      <p className="mb-2 text-xs text-zinc-500 sm:hidden">Desliza la gráfica hacia los lados para ver todo el periodo.</p>
+      <div className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+      <div className="h-80 min-w-[760px] sm:h-72 sm:min-w-0">
         <ResponsiveContainer width="100%" height="100%">
           <ComposedChart data={data} margin={{ top: 8, right: 12, bottom: 0, left: 0 }}>
             <CartesianGrid vertical={false} stroke={COLORS.grid} />
@@ -91,6 +94,7 @@ export function TimeSeriesChart({ series, drops }: Props) {
             ))}
           </ComposedChart>
         </ResponsiveContainer>
+      </div>
       </div>
     </Card>
   );

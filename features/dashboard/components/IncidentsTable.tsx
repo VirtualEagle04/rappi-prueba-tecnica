@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { formatInt, formatPct } from "@/lib/format";
+import { formatDuration, formatInt, formatPct } from "@/lib/format";
 import { formatDateTime, formatDay, formatTime } from "@/lib/time";
 import type { DailyStat, Drop, Gap } from "../types/metrics";
 import { Card } from "./Card";
@@ -25,11 +25,16 @@ function Empty({ text }: { text: string }) {
 export function IncidentsTable({ drops, gaps, daily, threshold }: Props) {
   const [tab, setTab] = useState<Tab>("drops");
   const counts: Record<Tab, number> = { drops: drops.length, gaps: gaps.length, days: daily.length };
+  const subtitles: Record<Tab, string> = {
+    drops: `Bajadas de ${formatInt(threshold)} tiendas o más entre mediciones seguidas, agrupadas por incidente.`,
+    gaps: "Periodos de más de 1 minuto sin mediciones.",
+    days: "Pico, promedio y mínimo de cada día del rango.",
+  };
 
   return (
     <Card
       title="Detalle"
-      subtitle={`Caídas: bajadas de ${formatInt(threshold)} tiendas o más entre mediciones seguidas, agrupadas por incidente.`}
+      subtitle={subtitles[tab]}
       actions={
         <div className="flex gap-2" role="tablist">
           {TABS.map((t) => (
@@ -96,7 +101,7 @@ export function IncidentsTable({ drops, gaps, daily, threshold }: Props) {
                   <tr key={g.from} className="border-b border-black/5">
                     <td className={td}>{formatDateTime(Date.parse(g.from))}</td>
                     <td className={td}>{formatDateTime(Date.parse(g.to))}</td>
-                    <td className={`${td} text-right`}>{g.minutes} min</td>
+                    <td className={`${td} text-right`}>{formatDuration(g.minutes)}</td>
                   </tr>
                 ))}
               </tbody>
