@@ -8,7 +8,7 @@ import { AXIS_TICK, COLORS } from "./chartTheme";
 
 export function HourlyProfileChart({ hourly }: { hourly: HourlyPoint[] }) {
   return (
-    <Card title="Día típico" subtitle="Promedio de tiendas visibles por hora del día (hora Colombia). Sin datos entre la 1 y las 5.">
+    <Card title="Día típico" subtitle="Promedio de tiendas visibles por hora del día. Sin datos entre la 1 y las 5.">
       <div className="h-64 w-full">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={hourly} margin={{ top: 8, right: 12, bottom: 0, left: 0 }}>
