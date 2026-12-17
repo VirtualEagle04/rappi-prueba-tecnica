@@ -10,6 +10,9 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  /* Naranja de marca Rappi (tomado del logo oficial). Solo para identidad y botones, nunca en gráficas. */
+  --color-brand: #ff441f;
+  --color-brand-dark: #e0330f;
   --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 

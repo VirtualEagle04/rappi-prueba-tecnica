@@ -62,7 +62,7 @@ export function DateRangeFilter({ bounds, value, onChange }: Props) {
       <div>
         <p className="mb-2 text-xs font-medium text-zinc-500">Periodo</p>
         <div className="flex flex-wrap items-center gap-2">
-          <Pill active={isAll} onClick={() => setRange({ from: undefined, to: undefined })} color="bg-orange-600">
+          <Pill active={isAll} onClick={() => setRange({ from: undefined, to: undefined })} color="bg-brand">
             Todo el periodo
           </Pill>
           <select

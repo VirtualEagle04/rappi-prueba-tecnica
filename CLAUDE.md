@@ -37,7 +37,8 @@ Fuentes de verdad, en orden: código y configuración actuales; enunciado del re
 
 ```
 app/
-  layout.tsx, page.tsx
+  layout.tsx, page.tsx, icon.svg (favicon)
+  _components/SiteHeader.tsx  # header con logo (public/brand/rappi-logo.svg)
   api/metrics/route.ts      # GET ?from&to&threshold -> resumen, serie agregada, perfiles, caídas y huecos
 features/
   dashboard/components/     # Dashboard (contenedor), KPIs, gráficas Recharts, filtro, tabla

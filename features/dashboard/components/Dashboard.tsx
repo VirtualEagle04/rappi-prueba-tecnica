@@ -66,7 +66,7 @@ export function Dashboard() {
             <p className="mt-1 text-sm text-zinc-500">El dataset cubre del 1 al 11 de febrero de 2026.</p>
             <button
               onClick={() => setQuery({ ...query, from: undefined, to: undefined })}
-              className="mt-4 rounded-lg bg-orange-600 px-4 py-2 text-sm font-semibold text-white hover:bg-orange-700"
+              className="mt-4 rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-dark"
             >
               Ver todo el periodo
             </button>
