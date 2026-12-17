@@ -118,6 +118,28 @@ export function slice(from?: number, to?: number, points: Point[] = getSeries())
   return points.slice(start, end);
 }
 
+export type ValueAt =
+  | { found: true; at: string; value: number }
+  | { found: false; previous: { at: string; value: number } | null; next: { at: string; value: number } | null };
+
+/**
+ * Valor en un instante: la medición más cercana si está a un minuto o menos.
+ * Si el instante cae en un hueco, devuelve las mediciones anterior y siguiente.
+ */
+export function valueAt(t: number, points: Point[] = getSeries()): ValueAt {
+  const idx = lowerBound(points, t);
+  const prev = points[idx - 1];
+  const next = points[idx];
+  const nearest = [prev, next]
+    .filter((p): p is Point => p !== undefined)
+    .sort((a, b) => Math.abs(a.t - t) - Math.abs(b.t - t))[0];
+  if (nearest && Math.abs(nearest.t - t) <= MAX_CONTINUOUS_MS) {
+    return { found: true, at: toColombiaIso(nearest.t), value: nearest.v };
+  }
+  const toRef = (p: Point | undefined) => (p ? { at: toColombiaIso(p.t), value: p.v } : null);
+  return { found: false, previous: toRef(prev), next: toRef(next) };
+}
+
 /** Pico, mínimo y promedio del rango. `null` si el rango no tiene datos. */
 export function summary(from?: number, to?: number, points: Point[] = getSeries()): Summary | null {
   const range = slice(from, to, points);
