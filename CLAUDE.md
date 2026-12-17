@@ -33,7 +33,7 @@ Fuentes de verdad, en orden: código y configuración actuales; enunciado del re
 - UI: solo modo claro, sin emojis, em-dashes ni bullets como separadores. Estilo de marca Rappi con tokens en `app/globals.css` (`brand` solo identidad, `action` verde para CTAs, neutrales `neutral-10..100`, insignias tono -10 + texto -70, tarjetas `rounded-card` 16 px sobre `neutral-10`, botones y chips en pastilla, Plus Jakarta Sans 400/500/700). Paleta de gráficas en `features/dashboard/components/chartTheme.ts` (rojo reservado para caídas).
 - En Route Handlers, leer `request.url` va **fuera** del `try/catch` (lanza una señal interna de prerender).
 - Clave de Gemini: `GOOGLE_GENERATIVE_AI_API_KEY` en `.env.local` y en Vercel. Nunca en el repo. Modelo por defecto `gemini-3.5-flash-lite` (`GEMINI_MODEL` para cambiarlo): `gemini-2.5-flash` no está disponible para claves nuevas y `gemini-3.5-flash` devolvía 503.
-- Chatbot: las cifras salen solo de herramientas sobre `lib/data.ts`. `graficar` devuelve los datos al navegador y un resumen corto al modelo (`toModelOutput`). Toda regla nueva del agente va en `systemPrompt()` de `lib/chat/agent.ts`.
+- Chatbot: las cifras salen solo de herramientas sobre `lib/data.ts`. `graficar` devuelve los datos al navegador y un resumen corto al modelo (`toModelOutput`). Toda regla nueva del agente va en `systemPrompt()` de `lib/chat/agent.ts`. Si existe `GOOGLE_GENERATIVE_AI_API_KEY_FALLBACK`, `lib/chat/model.ts` reintenta con esa clave ante 429/500/503. El historial se recorta a 10 mensajes y se quitan llamadas a herramientas viejas (`pruneMessages`); el log `[chat] tokens` registra el consumo por respuesta, sin contenido.
 - En App Router las páginas viven en `app/`; `features/<nombre>/` contiene solo `components`, `services` y `types`.
 
 ```
@@ -57,6 +57,7 @@ lib/
   api-client.ts             # apiGet: única función fetch del frontend (el chat usa el transporte de useChat)
   chat/tools.ts             # herramientas del agente como funciones puras (+ tools.test.ts)
   chat/agent.ts             # definición tool() con zod, system prompt y modelo
+  chat/model.ts             # modelo Gemini con clave de respaldo ante cuota agotada (+ model.test.ts)
   chat/chart-types.ts       # contrato de la herramienta graficar entre servidor y cliente
 data/availability.csv
 ```
