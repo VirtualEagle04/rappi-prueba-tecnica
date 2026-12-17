@@ -2,6 +2,7 @@
 
 import { Area, CartesianGrid, ComposedChart, Line, ReferenceDot, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { formatCompact, formatInt } from "@/lib/format";
+import { useHourFormat } from "@/lib/hour-format";
 import { formatDateTime, formatTime } from "@/lib/time";
 import type { Drop, SeriesPoint } from "../types/metrics";
 import { Card, LegendKey, TooltipBox } from "./Card";
@@ -29,6 +30,7 @@ function niceTicks(max: number): number[] {
 }
 
 export function TimeSeriesChart({ series, drops }: Props) {
+  const hf = useHourFormat();
   // La banda mín-máx se dibuja como un Area de rango; null corta la banda en los huecos.
   const data: Row[] = series.map((p) => ({ ...p, range: p.min !== null && p.max !== null ? [p.min, p.max] : null }));
   const isHourly = series.length > 1 && series[1].ts - series[0].ts >= HOUR;
@@ -96,7 +98,7 @@ export function TimeSeriesChart({ series, drops }: Props) {
                   scale="time"
                   domain={["dataMin", "dataMax"]}
                   ticks={spansDays ? dayTicks : undefined}
-                  tickFormatter={(t: number) => (spansDays ? formatDateTime(t).slice(0, 6) : formatTime(t))}
+                  tickFormatter={(t: number) => (spansDays ? formatDateTime(t).slice(0, 6) : formatTime(t, hf))}
                   tick={AXIS_TICK}
                   stroke={COLORS.axis}
                   height={X_AXIS_HEIGHT}
@@ -109,7 +111,7 @@ export function TimeSeriesChart({ series, drops }: Props) {
                     if (!active || !row || row.avg === null) return null;
                     return (
                       <TooltipBox
-                        title={formatDateTime(row.ts)}
+                        title={formatDateTime(row.ts, hf)}
                         rows={[
                           { label: "Promedio", value: formatInt(row.avg), color: COLORS.series1 },
                           { label: "Mínimo", value: formatInt(row.min ?? 0) },

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { formatDuration, formatInt, formatPct } from "@/lib/format";
+import { useHourFormat } from "@/lib/hour-format";
 import { formatDateTime, formatDay, formatTime } from "@/lib/time";
 import type { DailyStat, Drop, Gap } from "../types/metrics";
 import { Badge, Card } from "./Card";
@@ -23,6 +24,7 @@ function Empty({ text }: { text: string }) {
 }
 
 export function IncidentsTable({ drops, gaps, daily, threshold }: Props) {
+  const hf = useHourFormat();
   const [tab, setTab] = useState<Tab>("drops");
   const counts: Record<Tab, number> = { drops: drops.length, gaps: gaps.length, days: daily.length };
   const subtitles: Record<Tab, string> = {
@@ -71,8 +73,8 @@ export function IncidentsTable({ drops, gaps, daily, threshold }: Props) {
               <tbody>
                 {drops.map((d) => (
                   <tr key={d.start} className="border-b border-neutral-20 last:border-0">
-                    <td className={td}>{formatDateTime(Date.parse(d.start))}</td>
-                    <td className={td}>{formatTime(Date.parse(d.end))}</td>
+                    <td className={td}>{formatDateTime(Date.parse(d.start), hf)}</td>
+                    <td className={td}>{formatTime(Date.parse(d.end), hf)}</td>
                     <td className={`${td} text-right`}>{formatInt(d.before)}</td>
                     <td className={`${td} text-right`}>{formatInt(d.after)}</td>
                     <td className={`${td} text-right`}>
@@ -100,8 +102,8 @@ export function IncidentsTable({ drops, gaps, daily, threshold }: Props) {
               <tbody>
                 {gaps.map((g) => (
                   <tr key={g.from} className="border-b border-neutral-20 last:border-0">
-                    <td className={td}>{formatDateTime(Date.parse(g.from))}</td>
-                    <td className={td}>{formatDateTime(Date.parse(g.to))}</td>
+                    <td className={td}>{formatDateTime(Date.parse(g.from), hf)}</td>
+                    <td className={td}>{formatDateTime(Date.parse(g.to), hf)}</td>
                     <td className={`${td} text-right`}>
                       <Badge tone="purple">{formatDuration(g.minutes)}</Badge>
                     </td>
@@ -131,7 +133,7 @@ export function IncidentsTable({ drops, gaps, daily, threshold }: Props) {
                   <tr key={d.day} className="border-b border-neutral-20 last:border-0">
                     <td className={td}>{formatDay(d.day)}</td>
                     <td className={`${td} text-right`}>{formatInt(d.peak)}</td>
-                    <td className={td}>{formatTime(Date.parse(d.peakAt))}</td>
+                    <td className={td}>{formatTime(Date.parse(d.peakAt), hf)}</td>
                     <td className={`${td} text-right`}>{formatInt(d.avg)}</td>
                     <td className={`${td} text-right`}>{formatInt(d.min)}</td>
                     <td className={`${td} text-right`}>{formatInt(d.points)}</td>

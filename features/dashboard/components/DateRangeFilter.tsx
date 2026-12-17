@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { formatCompact } from "@/lib/format";
-import { dayKey, formatDay, toColombiaIso } from "@/lib/time";
+import { setHourFormat, useHourFormat } from "@/lib/hour-format";
+import { dayKey, formatDay, toColombiaIso, type HourFormat } from "@/lib/time";
 import type { MetricsQuery } from "../types/metrics";
 
 type Props = {
@@ -40,6 +41,33 @@ function Chip({ active, onClick, children, activeClass }: { active: boolean; onC
 
 const overline = "mb-2 text-label font-bold uppercase tracking-[0.12em] text-neutral-50";
 const input = "mt-1 block rounded-full font-medium normal-case tracking-normal border-0 bg-white px-4 py-2 text-cap1 text-black outline-none ring-1 ring-neutral-30 focus:ring-2 focus:ring-black";
+
+const HOUR_FORMATS: { id: HourFormat; label: string }[] = [
+  { id: "24h", label: "24 h" },
+  { id: "12h", label: "12 h" },
+];
+
+/** Selector segmentado de formato de hora; la preferencia se comparte con el chat. */
+function HourFormatToggle() {
+  const current = useHourFormat();
+  return (
+    <div>
+      <p className={overline}>Formato de hora</p>
+      <div className="inline-flex rounded-full bg-white p-1 ring-1 ring-neutral-30" role="group" aria-label="Formato de hora">
+        {HOUR_FORMATS.map((f) => (
+          <button
+            key={f.id}
+            onClick={() => setHourFormat(f.id)}
+            aria-pressed={current === f.id}
+            className={`rounded-full px-4 py-1.5 text-cap1 font-bold transition ${current === f.id ? "bg-neutral-100 text-white" : "text-neutral-80 hover:bg-neutral-20"}`}
+          >
+            {f.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 export function DateRangeFilter({ bounds, value, onChange }: Props) {
   const days = daysIn(bounds);
@@ -123,7 +151,10 @@ export function DateRangeFilter({ bounds, value, onChange }: Props) {
         </div>
       </div>
 
-      <p className="text-cap2 text-neutral-50 lg:ml-auto">Horas en Colombia (UTC-5)</p>
+      <div className="flex flex-col gap-2 lg:ml-auto">
+        <HourFormatToggle />
+        <p className="text-cap2 text-neutral-50">Horas en Colombia (UTC-5)</p>
+      </div>
     </div>
   );
 }

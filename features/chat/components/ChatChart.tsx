@@ -15,7 +15,8 @@ import {
 import { LegendKey, TooltipBox } from "@/features/dashboard/components/Card";
 import { AXIS_TICK, COLORS } from "@/features/dashboard/components/chartTheme";
 import { formatCompact, formatInt } from "@/lib/format";
-import { formatDateTime, formatDay, formatTime } from "@/lib/time";
+import { useHourFormat } from "@/lib/hour-format";
+import { formatDateTime, formatDay, formatHour, formatHourRange, formatHourTick, formatTime } from "@/lib/time";
 import type { ChartPayload } from "../types";
 
 // Tonos de la escala Rappi validados para 5 series (CVD ΔE >= 15,3). Leyenda y tooltip compensan el contraste bajo.
@@ -24,6 +25,7 @@ const MARGIN = { top: 8, right: 8, bottom: 0, left: 0 };
 const yAxis = <YAxis tickFormatter={(v: number) => formatCompact(v)} tick={AXIS_TICK} stroke={COLORS.axis} width={44} />;
 
 function SerieChart({ chart }: { chart: Extract<ChartPayload, { tipo: "serie" }> }) {
+  const hf = useHourFormat();
   const bucket = chart.intervalo === "hora" ? 3_600_000 : 60_000;
   const spansDays = chart.puntos.length > 1 && chart.puntos[chart.puntos.length - 1].ts - chart.puntos[0].ts > 86_400_000;
   const dots = chart.caidas.flatMap((c) => {
@@ -38,7 +40,7 @@ function SerieChart({ chart }: { chart: Extract<ChartPayload, { tipo: "serie" }>
         type="number"
         scale="time"
         domain={["dataMin", "dataMax"]}
-        tickFormatter={(t: number) => (spansDays ? formatDateTime(t).slice(0, 6) : formatTime(t))}
+        tickFormatter={(t: number) => (spansDays ? formatDateTime(t).slice(0, 6) : formatTime(t, hf))}
         tick={AXIS_TICK}
         stroke={COLORS.axis}
         minTickGap={24}
@@ -48,7 +50,7 @@ function SerieChart({ chart }: { chart: Extract<ChartPayload, { tipo: "serie" }>
         content={({ active, payload }) => {
           const row = payload?.[0]?.payload as (typeof chart.puntos)[number] | undefined;
           if (!active || !row || row.avg === null) return null;
-          return <TooltipBox title={formatDateTime(row.ts)} rows={[{ label: "Promedio", value: formatInt(row.avg), color: COLORS.series1 }]} />;
+          return <TooltipBox title={formatDateTime(row.ts, hf)} rows={[{ label: "Promedio", value: formatInt(row.avg), color: COLORS.series1 }]} />;
         }}
       />
       <Line dataKey="avg" stroke={COLORS.series1} strokeWidth={2} dot={false} isAnimationActive={false} />
@@ -60,10 +62,11 @@ function SerieChart({ chart }: { chart: Extract<ChartPayload, { tipo: "serie" }>
 }
 
 function PerfilChart({ chart }: { chart: Extract<ChartPayload, { tipo: "perfil_horario" }> }) {
+  const hf = useHourFormat();
   return (
     <BarChart data={chart.horas} margin={MARGIN}>
       <CartesianGrid vertical={false} stroke={COLORS.grid} />
-      <XAxis dataKey="hour" tickFormatter={(h: number) => `${h}h`} tick={AXIS_TICK} stroke={COLORS.axis} interval={3} />
+      <XAxis dataKey="hour" tickFormatter={(h: number) => formatHourTick(h, hf)} tick={AXIS_TICK} stroke={COLORS.axis} interval={3} />
       {yAxis}
       <Tooltip
         cursor={{ fill: "rgba(0,0,0,0.04)" }}
@@ -72,7 +75,7 @@ function PerfilChart({ chart }: { chart: Extract<ChartPayload, { tipo: "perfil_h
           if (!active || !row) return null;
           return (
             <TooltipBox
-              title={`${row.hour}:00 a ${row.hour}:59`}
+              title={formatHourRange(row.hour, hf)}
               rows={row.avg === null ? [{ label: "Sin datos", value: "" }] : [{ label: "Promedio", value: formatInt(row.avg), color: COLORS.series1 }]}
             />
           );
@@ -84,17 +87,18 @@ function PerfilChart({ chart }: { chart: Extract<ChartPayload, { tipo: "perfil_h
 }
 
 function CompararChart({ chart }: { chart: Extract<ChartPayload, { tipo: "comparar_dias" }> }) {
+  const hf = useHourFormat();
   return (
     <LineChart data={chart.filas} margin={MARGIN}>
       <CartesianGrid vertical={false} stroke={COLORS.grid} />
-      <XAxis dataKey="hour" tickFormatter={(h: number) => `${h}h`} tick={AXIS_TICK} stroke={COLORS.axis} interval={3} />
+      <XAxis dataKey="hour" tickFormatter={(h: number) => formatHourTick(h, hf)} tick={AXIS_TICK} stroke={COLORS.axis} interval={3} />
       {yAxis}
       <Tooltip
         content={({ active, payload, label }) => {
           if (!active || !payload?.length) return null;
           return (
             <TooltipBox
-              title={`${label}:00`}
+              title={formatHour(Number(label), hf)}
               rows={chart.dias.map((d, i) => {
                 const v = payload.find((p) => p.dataKey === d)?.value;
                 return { label: formatDay(d), value: typeof v === "number" ? formatInt(v) : "Sin datos", color: DAY_COLORS[i] };
