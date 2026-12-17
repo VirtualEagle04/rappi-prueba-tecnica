@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   aggregate,
   dailyStats,
+  dayHourMatrix,
   dayKey,
   detectDrops,
   findGaps,
@@ -94,6 +95,15 @@ describe("perfiles", () => {
     const days = dailyStats();
     expect(days).toHaveLength(11);
     expect(days.find((d) => d.day === "2026-02-06")?.peak).toBe(6198472);
+  });
+
+  it("arma la matriz día por hora coherente con los perfiles", () => {
+    const matrix = dayHourMatrix();
+    expect(matrix).toHaveLength(11);
+    expect(matrix.every((row) => row.hours.length === 24)).toBe(true);
+    const feb6 = matrix.find((r) => r.day === "2026-02-06")!;
+    expect(feb6.hours[3]).toBeNull(); // madrugada sin datos
+    expect(feb6.hours[16]).toBeGreaterThan(5_000_000);
   });
 });
 

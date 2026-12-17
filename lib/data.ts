@@ -26,6 +26,9 @@ export type SeriesPoint = { ts: number; avg: number | null; min: number | null; 
 
 export type HourlyPoint = { hour: number; avg: number | null; max: number | null; points: number };
 
+/** Una fila del mapa de calor: promedio de cada hora (0-23) de un día; null si no hubo mediciones. */
+export type DayHourRow = { day: string; hours: (number | null)[] };
+
 export type DailyStat = {
   day: string;
   peak: number;
@@ -270,6 +273,23 @@ export function dailyStats(from?: number, to?: number, points: Point[] = getSeri
     avg: Math.round(d.sum / d.n),
     min: d.min,
     points: d.n,
+  }));
+}
+
+/** Promedio por día y hora (Colombia): 24 valores por día, para el mapa de calor. */
+export function dayHourMatrix(from?: number, to?: number, points: Point[] = getSeries()): DayHourRow[] {
+  const days = new Map<string, { sum: number; n: number }[]>();
+  for (const p of slice(from, to, points)) {
+    const key = dayKey(p.t);
+    let hours = days.get(key);
+    if (!hours) days.set(key, (hours = Array.from({ length: 24 }, () => ({ sum: 0, n: 0 }))));
+    const h = hours[hourOfDay(p.t)];
+    h.sum += p.v;
+    h.n++;
+  }
+  return [...days.entries()].map(([day, hours]) => ({
+    day,
+    hours: hours.map((h) => (h.n ? Math.round(h.sum / h.n) : null)),
   }));
 }
 

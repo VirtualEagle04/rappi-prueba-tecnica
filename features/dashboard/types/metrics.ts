@@ -1,7 +1,7 @@
 // Solo tipos: el import se borra al compilar, así que no arrastra `fs` al navegador.
-import type { DailyStat, Drop, Gap, HourlyPoint, SeriesPoint, Summary } from "@/lib/data";
+import type { DailyStat, DayHourRow, Drop, Gap, HourlyPoint, SeriesPoint, Summary } from "@/lib/data";
 
-export type { DailyStat, Drop, Gap, HourlyPoint, SeriesPoint, Summary };
+export type { DailyStat, DayHourRow, Drop, Gap, HourlyPoint, SeriesPoint, Summary };
 
 export type MetricsResponse = {
   bounds: { from: number; to: number } | null;
@@ -10,6 +10,7 @@ export type MetricsResponse = {
   series: SeriesPoint[];
   hourly: HourlyPoint[];
   daily: DailyStat[];
+  heatmap: DayHourRow[];
   drops: Drop[];
   gaps: Gap[];
 };

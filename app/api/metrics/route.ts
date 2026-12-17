@@ -4,6 +4,7 @@ import {
   aggregate,
   dailyStats,
   datasetBounds,
+  dayHourMatrix,
   detectDrops,
   findGaps,
   hourlyProfile,
@@ -47,6 +48,7 @@ export async function GET(request: Request) {
       series: aggregate(from, to),
       hourly: hourlyProfile(from, to),
       daily: dailyStats(from, to),
+      heatmap: dayHourMatrix(from, to),
       drops: detectDrops(threshold, from, to),
       gaps: findGaps(60, from, to),
     });

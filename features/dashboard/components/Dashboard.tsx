@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { useMetrics } from "../services/metrics";
 import type { MetricsQuery } from "../types/metrics";
-import { DailyComparisonChart } from "./DailyComparisonChart";
 import { DateRangeFilter } from "./DateRangeFilter";
+import { DayHourHeatmap } from "./DayHourHeatmap";
 import { HourlyProfileChart } from "./HourlyProfileChart";
 import { IncidentsTable } from "./IncidentsTable";
 import { KpiCards } from "./KpiCards";
@@ -77,7 +77,7 @@ export function Dashboard() {
             <TimeSeriesChart series={data.series} drops={data.drops} />
             <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
               <HourlyProfileChart hourly={data.hourly} />
-              <DailyComparisonChart daily={data.daily} />
+              <DayHourHeatmap rows={data.heatmap} />
             </div>
             <IncidentsTable drops={data.drops} gaps={data.gaps} daily={data.daily} threshold={data.threshold} />
           </>
