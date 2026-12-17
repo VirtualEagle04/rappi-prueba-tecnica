@@ -64,7 +64,7 @@ export function TimeSeriesChart({ series, drops }: Props) {
         </div>
       }
     >
-      <p className="mb-2 text-xs text-zinc-500 sm:hidden">Desliza la gráfica hacia los lados para ver todo el periodo.</p>
+      <p className="mb-2 text-cap2 text-neutral-50 sm:hidden">Desliza la gráfica hacia los lados para ver todo el periodo.</p>
       <div className="flex h-80 sm:h-72">
         {/* Eje Y fijo: una gráfica sin datos visibles que solo dibuja el eje, fuera del área con scroll. */}
         <div className="h-full shrink-0" style={{ width: Y_AXIS_WIDTH }} aria-hidden>

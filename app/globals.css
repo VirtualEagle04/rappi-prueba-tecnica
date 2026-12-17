@@ -1,23 +1,74 @@
 @import "tailwindcss";
 
-/* Solo modo claro. */
+/* Solo modo claro. Tokens tomados de la guía de marca (RAPPI_BRAND.md, sección 7). */
 :root {
   color-scheme: light;
-  --background: #f6f7f9;
-  --foreground: #191919;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  /* Naranja de marca Rappi (tomado del logo oficial). Solo para identidad y botones, nunca en gráficas. */
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+}
+
+@theme {
+  /* Marca: solo identidad (logo, línea del header, estado activo de marca). */
   --color-brand: #ff441f;
   --color-brand-dark: #e0330f;
-  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  /* Acción: CTAs. Texto blanco en 14 px bold (decisión: fiel a la marca pese a contraste 2,3:1). */
+  --color-action: #34c85a;
+  --color-action-dark: #177749;
+  --color-promo: #fbdc25;
+  --color-link: #007aff;
+
+  --color-neutral-10: #f7f8f9;
+  --color-neutral-20: #eceff3;
+  --color-neutral-30: #d6d9df;
+  --color-neutral-50: #919aaa;
+  --color-neutral-80: #464d59;
+  --color-neutral-90: #2f343c;
+  --color-neutral-100: #171a1e;
+
+  /* Escalas de soporte: tono -10 = fondo de insignia, -70 = texto de insignia. */
+  --color-green-10: #dff9ed;
+  --color-green-70: #177749;
+  --color-red-10: #ffe3e3;
+  --color-red-50: #ff4242;
+  --color-red-70: #8c2424;
+  --color-yellow-10: #fff5e3;
+  --color-yellow-70: #8c6624;
+  --color-teal-10: #dff4f3;
+  --color-teal-70: #16625e;
+  --color-purple-10: #e8e2fb;
+  --color-purple-70: #37227c;
+  --color-bluesky-10: #eff6fe;
+  --color-bluesky-50: #007aff;
+  --color-bluesky-80: #133469;
+  --color-cat-food: #fff6f1;
+  --color-orange-70: #7a4100;
+
+  /* Escala tipográfica de la guía. */
+  --text-huge: 40px;
+  --text-huge--line-height: 48px;
+  --text-h1: 24px;
+  --text-h1--line-height: 32px;
+  --text-h2: 20px;
+  --text-h2--line-height: 28px;
+  --text-h3: 18px;
+  --text-h3--line-height: 26px;
+  --text-body: 16px;
+  --text-body--line-height: 24px;
+  --text-cap1: 14px;
+  --text-cap1--line-height: 20px;
+  --text-cap2: 12px;
+  --text-cap2--line-height: 18px;
+  --text-label: 10px;
+  --text-label--line-height: 14px;
+
+  --radius-card: 16px;
+  --shadow-pop: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
+  background: #ffffff;
+  color: #000000;
   font-family: var(--font-sans);
 }

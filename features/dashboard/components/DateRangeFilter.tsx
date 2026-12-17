@@ -26,19 +26,20 @@ const dayRange = (day: string) => ({ from: `${day}T00:00:00-05:00`, to: `${day}T
 const toInput = (iso: string) => iso.slice(0, 16);
 const fromInput = (value: string) => `${value}:00-05:00`;
 
-function Pill({ active, onClick, children, color }: { active: boolean; onClick: () => void; children: React.ReactNode; color: string }) {
+// Chips en pastilla. Inactivo: secundario de la guía (neutral-10 / neutral-80) sobre fondo blanco.
+const chipBase = "rounded-full px-4 py-2 text-cap1 font-bold transition";
+const chipIdle = "bg-white text-neutral-80 hover:bg-neutral-20";
+
+function Chip({ active, onClick, children, activeClass }: { active: boolean; onClick: () => void; children: React.ReactNode; activeClass: string }) {
   return (
-    <button
-      onClick={onClick}
-      aria-pressed={active}
-      className={`rounded-full px-3 py-1.5 text-sm font-medium transition ${
-        active ? `${color} text-white shadow-sm` : "bg-zinc-100 text-zinc-700 hover:bg-zinc-200"
-      }`}
-    >
+    <button onClick={onClick} aria-pressed={active} className={`${chipBase} ${active ? activeClass : chipIdle}`}>
       {children}
     </button>
   );
 }
+
+const overline = "mb-2 text-label font-bold uppercase tracking-[0.12em] text-neutral-50";
+const input = "mt-1 block rounded-full font-medium normal-case tracking-normal border-0 bg-white px-4 py-2 text-cap1 text-black outline-none ring-1 ring-neutral-30 focus:ring-2 focus:ring-black";
 
 export function DateRangeFilter({ bounds, value, onChange }: Props) {
   const days = daysIn(bounds);
@@ -58,20 +59,18 @@ export function DateRangeFilter({ bounds, value, onChange }: Props) {
   };
 
   return (
-    <div className="flex flex-col gap-4 rounded-xl border border-black/10 bg-white p-4 lg:flex-row lg:flex-wrap lg:items-end lg:gap-6">
+    <div className="flex flex-col gap-5 rounded-card bg-neutral-10 p-4 sm:p-5 lg:flex-row lg:flex-wrap lg:items-end lg:gap-8">
       <div>
-        <p className="mb-2 text-xs font-medium text-zinc-500">Periodo</p>
+        <p className={overline}>Periodo</p>
         <div className="flex flex-wrap items-center gap-2">
-          <Pill active={isAll} onClick={() => setRange({ from: undefined, to: undefined })} color="bg-brand">
+          <Chip active={isAll} onClick={() => setRange({ from: undefined, to: undefined })} activeClass="bg-neutral-100 text-white">
             Todo el periodo
-          </Pill>
+          </Chip>
           <select
             aria-label="Elegir un día"
             value={selectedDay ?? ""}
             onChange={(e) => e.target.value && setRange(dayRange(e.target.value))}
-            className={`rounded-full border-0 px-3 py-1.5 text-sm font-medium outline-none ring-1 ${
-              selectedDay ? "bg-teal-600 text-white ring-teal-600" : "bg-zinc-100 text-zinc-700 ring-zinc-100"
-            }`}
+            className={`${chipBase} cursor-pointer border-0 outline-none ${selectedDay ? "bg-neutral-100 text-white" : chipIdle}`}
           >
             <option value="">Un día</option>
             {days.map((d) => (
@@ -90,50 +89,41 @@ export function DateRangeFilter({ bounds, value, onChange }: Props) {
           if (!customInvalid) onChange({ ...value, from: fromInput(customFrom), to: fromInput(customTo) });
         }}
       >
-        <label className="text-xs font-medium text-zinc-500">
+        <label className="text-label font-bold uppercase tracking-[0.12em] text-neutral-50">
           Desde
-          <input
-            type="datetime-local"
-            value={customFrom}
-            min={minInput}
-            max={maxInput}
-            onChange={(e) => setCustomFrom(e.target.value)}
-            className="mt-1 block rounded-lg border border-black/15 px-2 py-1.5 text-sm text-zinc-800"
-          />
+          <input type="datetime-local" value={customFrom} min={minInput} max={maxInput} onChange={(e) => setCustomFrom(e.target.value)} className={input} />
         </label>
-        <label className="text-xs font-medium text-zinc-500">
+        <label className="text-label font-bold uppercase tracking-[0.12em] text-neutral-50">
           Hasta
-          <input
-            type="datetime-local"
-            value={customTo}
-            min={minInput}
-            max={maxInput}
-            onChange={(e) => setCustomTo(e.target.value)}
-            className="mt-1 block rounded-lg border border-black/15 px-2 py-1.5 text-sm text-zinc-800"
-          />
+          <input type="datetime-local" value={customTo} min={minInput} max={maxInput} onChange={(e) => setCustomTo(e.target.value)} className={input} />
         </label>
         <button
           type="submit"
           disabled={customInvalid || !customFrom || !customTo}
-          className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-zinc-300"
+          className="h-10 rounded-full bg-action px-5 text-cap1 font-bold text-white transition hover:bg-action-dark disabled:cursor-not-allowed disabled:bg-neutral-30"
         >
           Aplicar
         </button>
-        {customInvalid && <p className="w-full text-xs text-red-700">La fecha inicial debe ser anterior a la final.</p>}
+        {customInvalid && <p className="w-full text-cap2 text-red-70">La fecha inicial debe ser anterior a la final.</p>}
       </form>
 
       <div>
-        <p className="mb-2 text-xs font-medium text-zinc-500">Umbral de caída en 10 s</p>
+        <p className={overline}>Umbral de caída en 10 s</p>
         <div className="flex flex-wrap gap-2">
           {THRESHOLDS.map((t) => (
-            <Pill key={t} active={value.threshold === t} onClick={() => onChange({ ...value, threshold: t })} color="bg-red-600">
+            <Chip
+              key={t}
+              active={value.threshold === t}
+              onClick={() => onChange({ ...value, threshold: t })}
+              activeClass="bg-red-10 text-red-70 ring-2 ring-red-50"
+            >
               {formatCompact(t)}
-            </Pill>
+            </Chip>
           ))}
         </div>
       </div>
 
-      <p className="text-xs text-zinc-500 lg:ml-auto">Horas en Colombia (UTC-5)</p>
+      <p className="text-cap2 text-neutral-50 lg:ml-auto">Horas en Colombia (UTC-5)</p>
     </div>
   );
 }

@@ -12,26 +12,29 @@ import { TimeSeriesChart } from "./TimeSeriesChart";
 
 const INITIAL_QUERY: MetricsQuery = { threshold: 100_000 };
 
+// Botón primario de la guía: verde de acción, pastilla, texto blanco bold.
+const actionButton = "rounded-full bg-action px-5 py-2.5 text-cap1 font-bold text-white transition hover:bg-action-dark";
+
 function Skeleton() {
   return (
     <div className="flex flex-col gap-4" aria-busy="true" aria-label="Cargando métricas">
-      <div className="h-24 animate-pulse rounded-xl bg-zinc-200/70" />
+      <div className="h-24 animate-pulse rounded-card bg-neutral-20" />
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
         {Array.from({ length: 5 }, (_, i) => (
-          <div key={i} className="h-28 animate-pulse rounded-xl bg-zinc-200/70" />
+          <div key={i} className="h-32 animate-pulse rounded-card bg-neutral-20" />
         ))}
       </div>
-      <div className="h-80 animate-pulse rounded-xl bg-zinc-200/70" />
+      <div className="h-80 animate-pulse rounded-card bg-neutral-20" />
     </div>
   );
 }
 
 function ErrorState({ message, onRetry }: { message: string; onRetry: () => void }) {
   return (
-    <div className="rounded-xl border border-red-200 bg-red-50 p-6 text-center">
-      <p className="font-medium text-red-800">No se pudieron cargar las métricas</p>
-      <p className="mt-1 text-sm text-red-700">{message}</p>
-      <button onClick={onRetry} className="mt-4 rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700">
+    <div className="rounded-card bg-red-10 p-6 text-center">
+      <p className="text-body font-bold text-red-70">No se pudieron cargar las métricas</p>
+      <p className="mt-1 text-cap1 text-red-70">{message}</p>
+      <button onClick={onRetry} className={`mt-4 ${actionButton}`}>
         Reintentar
       </button>
     </div>
@@ -51,9 +54,9 @@ export function Dashboard() {
       {data.bounds && <DateRangeFilter bounds={data.bounds} value={query} onChange={setQuery} />}
 
       {error && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-card bg-red-10 px-4 py-3 text-cap1 text-red-70">
           <span>{error}. Se muestran los últimos datos cargados.</span>
-          <button onClick={retry} className="rounded-lg bg-red-600 px-3 py-1.5 font-semibold text-white hover:bg-red-700">
+          <button onClick={retry} className={actionButton}>
             Reintentar
           </button>
         </div>
@@ -61,13 +64,10 @@ export function Dashboard() {
 
       <div className={`flex flex-col gap-4 transition-opacity ${loading ? "opacity-50" : ""}`} aria-busy={loading}>
         {data.summary === null ? (
-          <div className="rounded-xl border border-black/10 bg-white p-10 text-center">
-            <p className="font-medium text-zinc-800">No hay datos en el rango seleccionado</p>
-            <p className="mt-1 text-sm text-zinc-500">El dataset cubre del 1 al 11 de febrero de 2026.</p>
-            <button
-              onClick={() => setQuery({ ...query, from: undefined, to: undefined })}
-              className="mt-4 rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-dark"
-            >
+          <div className="rounded-card bg-neutral-10 p-10 text-center">
+            <p className="text-body font-bold text-black">No hay datos en el rango seleccionado</p>
+            <p className="mt-1 text-cap1 text-neutral-80">El dataset cubre del 1 al 11 de febrero de 2026.</p>
+            <button onClick={() => setQuery({ ...query, from: undefined, to: undefined })} className={`mt-4 ${actionButton}`}>
               Ver todo el periodo
             </button>
           </div>

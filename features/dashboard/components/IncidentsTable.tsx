@@ -4,22 +4,22 @@ import { useState } from "react";
 import { formatDuration, formatInt, formatPct } from "@/lib/format";
 import { formatDateTime, formatDay, formatTime } from "@/lib/time";
 import type { DailyStat, Drop, Gap } from "../types/metrics";
-import { Card } from "./Card";
+import { Badge, Card } from "./Card";
 
 type Tab = "drops" | "gaps" | "days";
 type Props = { drops: Drop[]; gaps: Gap[]; daily: DailyStat[]; threshold: number };
 
 const TABS: { id: Tab; label: string; active: string }[] = [
-  { id: "drops", label: "Caídas", active: "bg-red-600 text-white" },
-  { id: "gaps", label: "Huecos", active: "bg-violet-600 text-white" },
-  { id: "days", label: "Días", active: "bg-blue-600 text-white" },
+  { id: "drops", label: "Caídas", active: "bg-red-10 text-red-70 ring-2 ring-red-50" },
+  { id: "gaps", label: "Huecos", active: "bg-purple-10 text-purple-70 ring-2 ring-purple-70" },
+  { id: "days", label: "Días", active: "bg-bluesky-10 text-bluesky-80 ring-2 ring-bluesky-50" },
 ];
 
-const th = "px-3 py-2 text-left text-xs font-medium text-zinc-500";
-const td = "px-3 py-2 tabular-nums text-zinc-800";
+const th = "px-3 py-2 text-left text-label font-bold uppercase tracking-[0.12em] text-neutral-50";
+const td = "px-3 py-2.5 text-cap1 tabular-nums text-black";
 
 function Empty({ text }: { text: string }) {
-  return <p className="px-3 py-8 text-center text-sm text-zinc-500">{text}</p>;
+  return <p className="px-3 py-8 text-center text-cap1 text-neutral-80">{text}</p>;
 }
 
 export function IncidentsTable({ drops, gaps, daily, threshold }: Props) {
@@ -36,15 +36,15 @@ export function IncidentsTable({ drops, gaps, daily, threshold }: Props) {
       title="Detalle"
       subtitle={subtitles[tab]}
       actions={
-        <div className="flex gap-2" role="tablist">
+        <div className="flex flex-wrap gap-2" role="tablist">
           {TABS.map((t) => (
             <button
               key={t.id}
               role="tab"
               aria-selected={tab === t.id}
               onClick={() => setTab(t.id)}
-              className={`rounded-full px-3 py-1.5 text-sm font-medium transition ${
-                tab === t.id ? t.active : "bg-zinc-100 text-zinc-700 hover:bg-zinc-200"
+              className={`rounded-full px-4 py-2 text-cap1 font-bold transition ${
+                tab === t.id ? t.active : "bg-white text-neutral-80 hover:bg-neutral-20"
               }`}
             >
               {t.label} ({counts[t.id]})
@@ -53,14 +53,14 @@ export function IncidentsTable({ drops, gaps, daily, threshold }: Props) {
         </div>
       }
     >
-      <div className="max-h-80 overflow-auto">
+      <div className="max-h-80 overflow-auto rounded-xl bg-white">
         {tab === "drops" &&
           (drops.length === 0 ? (
             <Empty text="No hay caídas con este umbral en el rango seleccionado." />
           ) : (
-            <table className="w-full min-w-[560px] text-sm">
+            <table className="w-full min-w-[560px]">
               <thead className="sticky top-0 bg-white">
-                <tr className="border-b border-black/10">
+                <tr className="border-b border-neutral-20">
                   <th className={th}>Inicio</th>
                   <th className={th}>Fin</th>
                   <th className={`${th} text-right`}>Antes</th>
@@ -70,13 +70,14 @@ export function IncidentsTable({ drops, gaps, daily, threshold }: Props) {
               </thead>
               <tbody>
                 {drops.map((d) => (
-                  <tr key={d.start} className="border-b border-black/5">
+                  <tr key={d.start} className="border-b border-neutral-20 last:border-0">
                     <td className={td}>{formatDateTime(Date.parse(d.start))}</td>
                     <td className={td}>{formatTime(Date.parse(d.end))}</td>
                     <td className={`${td} text-right`}>{formatInt(d.before)}</td>
                     <td className={`${td} text-right`}>{formatInt(d.after)}</td>
-                    <td className={`${td} text-right font-medium text-red-700`}>
-                      -{formatInt(d.drop)} ({formatPct(d.pct)})
+                    <td className={`${td} text-right`}>
+                      <span className="mr-2 font-bold">-{formatInt(d.drop)}</span>
+                      <Badge tone="red">-{formatPct(d.pct)}</Badge>
                     </td>
                   </tr>
                 ))}
@@ -88,9 +89,9 @@ export function IncidentsTable({ drops, gaps, daily, threshold }: Props) {
           (gaps.length === 0 ? (
             <Empty text="No hay huecos en el rango seleccionado." />
           ) : (
-            <table className="w-full min-w-[420px] text-sm">
+            <table className="w-full min-w-[420px]">
               <thead className="sticky top-0 bg-white">
-                <tr className="border-b border-black/10">
+                <tr className="border-b border-neutral-20">
                   <th className={th}>Último dato</th>
                   <th className={th}>Siguiente dato</th>
                   <th className={`${th} text-right`}>Duración</th>
@@ -98,10 +99,12 @@ export function IncidentsTable({ drops, gaps, daily, threshold }: Props) {
               </thead>
               <tbody>
                 {gaps.map((g) => (
-                  <tr key={g.from} className="border-b border-black/5">
+                  <tr key={g.from} className="border-b border-neutral-20 last:border-0">
                     <td className={td}>{formatDateTime(Date.parse(g.from))}</td>
                     <td className={td}>{formatDateTime(Date.parse(g.to))}</td>
-                    <td className={`${td} text-right`}>{formatDuration(g.minutes)}</td>
+                    <td className={`${td} text-right`}>
+                      <Badge tone="purple">{formatDuration(g.minutes)}</Badge>
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -112,9 +115,9 @@ export function IncidentsTable({ drops, gaps, daily, threshold }: Props) {
           (daily.length === 0 ? (
             <Empty text="No hay datos en el rango seleccionado." />
           ) : (
-            <table className="w-full min-w-[560px] text-sm">
+            <table className="w-full min-w-[560px]">
               <thead className="sticky top-0 bg-white">
-                <tr className="border-b border-black/10">
+                <tr className="border-b border-neutral-20">
                   <th className={th}>Día</th>
                   <th className={`${th} text-right`}>Pico</th>
                   <th className={th}>Hora del pico</th>
@@ -125,7 +128,7 @@ export function IncidentsTable({ drops, gaps, daily, threshold }: Props) {
               </thead>
               <tbody>
                 {daily.map((d) => (
-                  <tr key={d.day} className="border-b border-black/5">
+                  <tr key={d.day} className="border-b border-neutral-20 last:border-0">
                     <td className={td}>{formatDay(d.day)}</td>
                     <td className={`${td} text-right`}>{formatInt(d.peak)}</td>
                     <td className={td}>{formatTime(Date.parse(d.peakAt))}</td>

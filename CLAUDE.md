@@ -30,7 +30,7 @@ Fuentes de verdad, en orden: código y configuración actuales; enunciado del re
 - Next 16 tiene cambios respecto a versiones anteriores: consulta `node_modules/next/dist/docs/` (ver `AGENTS.md`). `cacheComponents` está activo.
 - Horas siempre en Colombia con offset fijo `-05:00` (`toColombiaIso`, `dayKey`, `hourOfDay`); el servidor corre en UTC.
 - No se manda la serie completa al navegador: se agrega en el servidor (por minuto hasta 36 h, por hora en rangos más largos).
-- UI: solo modo claro, sin emojis, em-dashes ni bullets como separadores. Paleta de gráficas en `features/dashboard/components/chartTheme.ts` (rojo reservado para caídas).
+- UI: solo modo claro, sin emojis, em-dashes ni bullets como separadores. Estilo de marca Rappi con tokens en `app/globals.css` (`brand` solo identidad, `action` verde para CTAs, neutrales `neutral-10..100`, insignias tono -10 + texto -70, tarjetas `rounded-card` 16 px sobre `neutral-10`, botones y chips en pastilla, Plus Jakarta Sans 400/500/700). Paleta de gráficas en `features/dashboard/components/chartTheme.ts` (rojo reservado para caídas).
 - En Route Handlers, leer `request.url` va **fuera** del `try/catch` (lanza una señal interna de prerender).
 - Clave de Gemini: `GOOGLE_GENERATIVE_AI_API_KEY` en `.env.local` y en Vercel. Nunca en el repo.
 - En App Router las páginas viven en `app/`; `features/<nombre>/` contiene solo `components`, `services` y `types`.
