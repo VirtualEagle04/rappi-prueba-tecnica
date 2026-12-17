@@ -36,6 +36,31 @@ function MobileRow({ title, aside, detail }: { title: string; aside: React.React
   );
 }
 
+// Íconos de las métricas diarias: verde sube, azul promedio, amarillo baja (el rojo queda para caídas).
+const STAT_ICONS = {
+  peak: { tone: "bg-green-10 text-green-70", path: "M8 12V4M4.5 7.5 8 4l3.5 3.5" },
+  avg: { tone: "bg-bluesky-10 text-bluesky-80", path: "M3.5 8h9" },
+  min: { tone: "bg-yellow-10 text-yellow-70", path: "M8 4v8M4.5 8.5 8 12l3.5-3.5" },
+} as const;
+
+function StatLine({ icon, label, value, note }: { icon: keyof typeof STAT_ICONS; label: string; value: string; note?: string }) {
+  const { tone, path } = STAT_ICONS[icon];
+  return (
+    <div className="flex items-center gap-2.5">
+      <span className={`flex size-6 shrink-0 items-center justify-center rounded-full ${tone}`} aria-hidden>
+        <svg viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+          <path d={path} />
+        </svg>
+      </span>
+      <span className="text-cap1 text-neutral-80">{label}</span>
+      <span className="ml-auto text-right text-cap1 tabular-nums text-black">
+        <span className="font-bold">{value}</span>
+        {note && <span className="ml-1.5 text-cap2 text-neutral-50">{note}</span>}
+      </span>
+    </div>
+  );
+}
+
 const mobileList = "sm:hidden";
 const desktopTable = "hidden w-full sm:table";
 
@@ -165,12 +190,15 @@ export function IncidentsTable({ drops, gaps, daily, threshold }: Props) {
             <>
               <ul className={mobileList}>
                 {daily.map((d) => (
-                  <MobileRow
-                    key={d.day}
-                    title={formatDay(d.day)}
-                    aside={<span className="text-cap1 font-bold tabular-nums">Pico {formatInt(d.peak)}</span>}
-                    detail={`A las ${formatTime(Date.parse(d.peakAt), hf)}. Promedio ${formatInt(d.avg)}, mínimo ${formatInt(d.min)}, ${formatInt(d.points)} mediciones`}
-                  />
+                  <li key={d.day} className="flex flex-col gap-2 border-b border-neutral-20 px-3 py-3 last:border-0">
+                    <div className="flex items-baseline justify-between gap-3">
+                      <span className="text-cap1 font-bold text-black">{formatDay(d.day)}</span>
+                      <span className="text-cap2 tabular-nums text-neutral-50">{formatInt(d.points)} mediciones</span>
+                    </div>
+                    <StatLine icon="peak" label="Pico" value={formatInt(d.peak)} note={`a las ${formatTime(Date.parse(d.peakAt), hf)}`} />
+                    <StatLine icon="avg" label="Promedio" value={formatInt(d.avg)} />
+                    <StatLine icon="min" label="Mínimo" value={formatInt(d.min)} />
+                  </li>
                 ))}
               </ul>
               <table className={desktopTable}>
